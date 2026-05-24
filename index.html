@@ -1,0 +1,1996 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>求人登録フォーム v9</title>
+<style>
+:root {
+  --bg: #f5f7fa;
+  --white: #fff;
+  --ink: #1a1d23;
+  --ink-soft: #4a5061;
+  --mute: #8b91a0;
+  --line: #e5e8ee;
+  --line-strong: #cdd2dc;
+  --primary: #2563eb;
+  --primary-soft: #eff6ff;
+  --primary-soft2: #eef5ff;
+  --error: #dc2626;
+  --error-soft: #fef2f2;
+  --warn: #d97706;
+  --warn-soft: #fffbeb;
+  --ok: #059669;
+  --ok-soft: #ecfdf5;
+  --card-shadow: 0 1px 3px rgba(0,0,0,.04);
+  --header-bg: #2a2d3a;
+  --header-bg2: #20232e;
+  --logo: #4dd0e1;
+  --hs-active: #ffc857;
+  --cream: #fbf3e4;
+  --brown: #a8743a;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.6;
+  padding-bottom: 80px;
+}
+
+/* ==== アプリ共通ヘッダ ==== */
+.app-header {
+  background: var(--header-bg);
+  color: #e8eaf0;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+.app-header-row1 {
+  display: flex;
+  align-items: center;
+  padding: 10px 24px;
+  gap: 18px;
+}
+.app-logo {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--logo);
+  letter-spacing: .02em;
+  font-family: "Helvetica Neue", Arial, sans-serif;
+}
+.school-toggle {
+  display: inline-flex;
+  background: rgba(255,255,255,.06);
+  border-radius: 6px;
+  padding: 3px;
+  gap: 2px;
+}
+.school-toggle button {
+  background: transparent;
+  border: 0;
+  color: #b8bcc8;
+  padding: 5px 14px;
+  border-radius: 4px;
+  font-size: 12.5px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 600;
+}
+.school-toggle button.active {
+  background: var(--hs-active);
+  color: #2a2317;
+}
+.app-header-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 12.5px;
+  color: #cdd1dc;
+}
+.app-header-right a, .app-header-right span {
+  color: #cdd1dc;
+  text-decoration: none;
+  cursor: pointer;
+}
+.app-header-right a:hover { color: var(--white); }
+.app-header-row2 {
+  display: flex;
+  background: var(--header-bg2);
+  padding: 0 24px;
+  gap: 6px;
+}
+.app-header-row2 a {
+  color: #b8bcc8;
+  padding: 10px 14px;
+  font-size: 13px;
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+.app-header-row2 a:hover { color: var(--white); }
+.app-header-row2 a.active {
+  color: var(--white);
+  font-weight: 600;
+  border-bottom-color: var(--logo);
+}
+
+/* ==== ページタイトル ==== */
+.page-title-bar {
+  background: var(--white);
+  border-bottom: 1px solid var(--line);
+  padding: 14px 28px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  position: sticky;
+  top: 86px;
+  z-index: 30;
+}
+.page-title { font-size: 18px; font-weight: 700; margin: 0; }
+.precheck-link {
+  font-size: 12px;
+  color: var(--primary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-decoration: none;
+}
+.precheck-link:hover { text-decoration: underline; }
+.precheck-link .i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-family: Georgia, serif;
+  font-style: italic;
+}
+.page-actions { margin-left: auto; display: flex; gap: 8px; }
+
+/* ==== レイアウト ==== */
+.app {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  max-width: 1200px;
+  margin: 16px auto 0;
+  gap: 20px;
+  align-items: flex-start;
+  padding: 0 16px;
+}
+.nav-wrap { position: sticky; top: 150px; align-self: flex-start; }
+.nav {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 16px 0 12px;
+  box-shadow: var(--card-shadow);
+  max-height: calc(100vh - 180px);
+  overflow-y: auto;
+}
+.nav-header {
+  font-size: 11px;
+  color: var(--mute);
+  font-weight: 600;
+  padding: 0 16px 8px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 8px;
+}
+.nav-progress {
+  padding: 4px 16px 12px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 8px;
+}
+.nav-progress-label {
+  font-size: 11px;
+  color: var(--mute);
+  margin-bottom: 4px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.nav-progress-label .count { font-size: 13px; color: var(--ink); font-weight: 600; }
+.nav-progress-bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.nav-progress-bar > div { height: 100%; background: var(--ok); transition: width .25s; }
+.nav-item {
+  display: flex;
+  align-items: center;
+  padding: 10px 16px;
+  cursor: pointer;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--ink-soft);
+  transition: background .12s;
+}
+.nav-item:hover { background: var(--primary-soft); }
+.nav-item.active {
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 600;
+}
+.nav-item .name { flex: 1; }
+.nav-progress-pill {
+  font-size: 11px;
+  color: var(--mute);
+  background: var(--bg);
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.nav-progress-pill.done { background: var(--ok-soft); color: var(--ok); }
+.nav-progress-pill.has-err { background: var(--error-soft); color: var(--error); }
+
+/* ==== セクション/フィールド ==== */
+.main { min-width: 0; }
+.section-card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 28px 32px;
+  margin-bottom: 16px;
+  box-shadow: var(--card-shadow);
+}
+.section-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 6px;
+  gap: 12px;
+}
+.section-title { font-size: 18px; font-weight: 600; margin: 0; }
+.section-step { font-size: 12px; color: var(--mute); font-weight: 500; }
+.section-desc {
+  font-size: 12px;
+  color: var(--mute);
+  margin: 0 0 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.subsection-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 24px 0 14px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.subsection-title:first-child { margin-top: 0; }
+
+.field { margin-bottom: 22px; }
+.field-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  margin-bottom: 6px;
+  color: var(--ink);
+  font-weight: 500;
+  flex-wrap: wrap;
+}
+.req-text { font-size: 12px; color: var(--error); font-weight: 600; }
+.req-text.optional { color: var(--mute); font-weight: 500; }
+.req-text.readonly { color: var(--mute); font-weight: 500; }
+
+/* 掲載ガイドピル */
+.guide-toggle {
+  background: var(--primary-soft2);
+  color: var(--primary);
+  border: 0;
+  border-radius: 11px;
+  padding: 2px 10px 2px 8px;
+  font-size: 11px;
+  font-family: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+  margin-left: 2px;
+}
+.guide-toggle:hover { background: #dceaff; }
+.guide-toggle .caret {
+  display: inline-block;
+  transition: transform .15s;
+  font-size: 10px;
+}
+.guide-toggle.open .caret { transform: rotate(180deg); }
+
+.note-box {
+  background: var(--primary-soft2);
+  border-radius: 4px;
+  padding: 10px 14px;
+  margin-bottom: 8px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  line-height: 1.75;
+}
+.note-box strong { color: var(--ink); font-weight: 700; }
+.note-box a { color: var(--primary); text-decoration: underline; }
+
+/* 入力 */
+.input, textarea.input, select.input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  font-size: 13px;
+  font-family: inherit;
+  background: var(--white);
+  transition: border-color .12s, box-shadow .12s;
+}
+.input::placeholder, textarea.input::placeholder { color: #c4c9d4; }
+.input:focus, textarea.input:focus, select.input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+.field.has-error .input, .field.has-error textarea.input, .field.has-error select.input {
+  border-color: var(--error);
+  background: var(--error-soft);
+}
+.input:disabled, textarea.input:disabled, select.input:disabled {
+  background: var(--bg);
+  color: var(--ink-soft);
+  cursor: not-allowed;
+}
+textarea.input { min-height: 76px; resize: vertical; }
+select.input { cursor: pointer; }
+.field-error {
+  color: var(--error);
+  font-size: 12px;
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 500;
+}
+.field-help { font-size: 11px; color: var(--mute); margin-top: 4px; line-height: 1.5; }
+
+/* 単位チップ・プロトコルチップ付き input */
+.input-group {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--white);
+  transition: border-color .12s, box-shadow .12s;
+}
+.input-group:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+.field.has-error .input-group {
+  border-color: var(--error);
+  background: var(--error-soft);
+}
+.input-group .input {
+  border: 0;
+  border-radius: 0;
+  flex: 1;
+  background: transparent;
+}
+.input-group .input:focus { box-shadow: none; }
+.unit-chip {
+  background: var(--bg);
+  color: var(--ink-soft);
+  font-size: 12px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  border-left: 1px solid var(--line);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.proto-chip {
+  background: var(--bg);
+  color: var(--ink-soft);
+  border-right: 1px solid var(--line);
+  font-size: 12px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+}
+.proto-chip select {
+  background: transparent;
+  border: 0;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0 4px;
+  color: var(--ink-soft);
+  font-family: inherit;
+  outline: none;
+}
+
+/* 年月日セレクト */
+.ymd-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.ymd-row select { min-width: 90px; width: auto; }
+.ymd-row .ymd-label { font-size: 12px; color: var(--mute); }
+
+/* チョイス */
+.choice-group { display: flex; gap: 8px; flex-wrap: wrap; }
+.choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+  background: var(--white);
+  transition: all .12s;
+}
+.choice:hover { border-color: var(--primary); }
+.choice input { margin: 0; }
+.choice.checked {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+/* トグル */
+.toggle-switch { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; }
+.toggle-track {
+  width: 38px;
+  height: 22px;
+  background: var(--line-strong);
+  border-radius: 11px;
+  position: relative;
+  transition: background .15s;
+}
+.toggle-thumb {
+  width: 18px;
+  height: 18px;
+  background: var(--white);
+  border-radius: 50%;
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  transition: left .15s;
+  box-shadow: 0 1px 2px rgba(0,0,0,.2);
+}
+.toggle-switch.on .toggle-track { background: var(--primary); }
+.toggle-switch.on .toggle-thumb { left: 18px; }
+.toggle-state { font-size: 13px; color: var(--ink-soft); }
+
+.time-pattern {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  background: #fafbfc;
+}
+.time-pattern-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  margin: 0 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.time-pattern-title .small {
+  font-size: 11px;
+  color: var(--mute);
+  font-weight: 500;
+}
+.time-pattern .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.time-pattern .field { margin-bottom: 0; }
+
+/* リピーター（手当/拠点） */
+.repeat-group {
+  border: 1px dashed var(--line-strong);
+  border-radius: 6px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  background: #fafbfc;
+  position: relative;
+}
+.repeat-group-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  margin: 0 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn-add {
+  background: var(--white);
+  border: 1px dashed var(--line-strong);
+  padding: 10px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--primary);
+  font-size: 12px;
+  font-family: inherit;
+  font-weight: 500;
+  width: 100%;
+  margin-bottom: 8px;
+}
+.btn-add:hover { background: var(--primary-soft); border-color: var(--primary); }
+.btn-remove {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  font-size: 11px;
+  padding: 3px 9px;
+  border-radius: 3px;
+  cursor: pointer;
+  color: var(--mute);
+  font-family: inherit;
+}
+.btn-remove:hover { color: var(--error); border-color: var(--error); }
+
+/* リピーター（C-12,C-13手当） */
+.allowance-row {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr auto;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.allowance-row .input-group { width: 100%; }
+.btn-x {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line-strong);
+  background: var(--white);
+  border-radius: 4px;
+  cursor: pointer;
+  color: var(--mute);
+  font-family: inherit;
+  font-size: 14px;
+}
+.btn-x:hover { color: var(--error); border-color: var(--error); }
+
+/* save-bar */
+.save-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--white);
+  border-top: 1px solid var(--line);
+  padding: 14px 28px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  z-index: 20;
+  box-shadow: 0 -2px 8px rgba(0,0,0,.04);
+}
+.save-bar .status { font-size: 12px; color: var(--mute); }
+.save-bar .status .num { color: var(--ink); font-weight: 600; }
+.save-bar .save-actions { margin-left: auto; display: flex; gap: 8px; }
+.btn {
+  padding: 9px 20px;
+  border-radius: 4px;
+  font-size: 13px;
+  cursor: pointer;
+  border: 1px solid var(--line-strong);
+  background: var(--white);
+  font-family: inherit;
+  font-weight: 500;
+  transition: all .12s;
+}
+.btn:hover { background: var(--bg); }
+.btn.primary { background: var(--primary); color: var(--white); border-color: var(--primary); }
+.btn.primary:hover { background: #1d4fd1; }
+.btn.ghost {
+  background: transparent;
+  border-color: var(--line-strong);
+  color: var(--ink-soft);
+}
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.error-summary {
+  background: var(--error-soft);
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  font-size: 13px;
+  color: var(--error);
+}
+.error-summary-title { font-weight: 600; margin-bottom: 6px; }
+.error-summary ul { margin: 4px 0 0; padding-left: 20px; }
+.error-summary li { margin: 2px 0; }
+.error-summary a { color: var(--error); text-decoration: underline; cursor: pointer; }
+.success-msg {
+  background: var(--ok-soft);
+  border: 1px solid #a7f3d0;
+  border-radius: 6px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  font-size: 13px;
+  color: var(--ok);
+  font-weight: 600;
+}
+
+/* 想定月給ボックス */
+.estimate-box {
+  background: var(--primary-soft);
+  border-left: 4px solid var(--primary);
+  border-radius: 4px;
+  padding: 16px 18px;
+  margin: 20px 0 24px;
+}
+.estimate-box-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.estimate-box-label {
+  font-size: 13px;
+  color: var(--primary);
+  font-weight: 700;
+}
+.estimate-box-amount {
+  margin-left: auto;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.estimate-box-amount .yen { font-size: 14px; margin-left: 2px; font-weight: 500; color: var(--ink-soft); }
+.estimate-breakdown {
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  line-height: 1.9;
+}
+.estimate-breakdown .row {
+  display: flex;
+  justify-content: space-between;
+}
+.estimate-breakdown .row.sub { padding-left: 14px; }
+.estimate-breakdown .label { color: var(--ink-soft); }
+.estimate-breakdown .val { font-variant-numeric: tabular-nums; color: var(--ink); }
+.estimate-box-note {
+  font-size: 11.5px;
+  color: var(--mute);
+  margin-top: 10px;
+  line-height: 1.6;
+  border-top: 1px solid #d6e4ff;
+  padding-top: 8px;
+}
+
+/* セクションナビ */
+.section-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.section-nav .btn { min-width: 110px; }
+
+/* ====== モーダル ====== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(20,24,40,.55);
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal {
+  background: var(--white);
+  border-radius: 8px;
+  max-width: 640px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 18px 50px rgba(0,0,0,.3);
+}
+.modal-head {
+  padding: 22px 28px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  position: relative;
+}
+.modal-title {
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0;
+  color: var(--ink);
+}
+.modal-title.warn { color: var(--warn); }
+.modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: transparent;
+  border: 0;
+  font-size: 20px;
+  color: var(--mute);
+  cursor: pointer;
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  font-family: inherit;
+}
+.modal-close:hover { background: var(--bg); color: var(--ink); }
+.modal-body { padding: 0 28px 18px; }
+.modal-list {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0 0;
+}
+.modal-list li {
+  background: var(--cream);
+  border-radius: 6px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+.modal-list li .ttl {
+  font-weight: 700;
+  color: var(--brown);
+  display: block;
+  margin-bottom: 2px;
+  font-size: 13px;
+}
+.modal-list li .desc {
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  line-height: 1.7;
+}
+.modal-foot {
+  display: flex;
+  align-items: center;
+  padding: 14px 28px 22px;
+  gap: 12px;
+}
+.modal-foot .detail-link {
+  font-size: 12.5px;
+  color: var(--primary);
+  text-decoration: none;
+  cursor: pointer;
+}
+.modal-foot .detail-link:hover { text-decoration: underline; }
+.modal-foot .spacer { flex: 1; }
+
+/* ====== 青少年雇用 参照ボード ====== */
+.youth-board {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 18px 20px;
+  background: #fafbfd;
+}
+.youth-board-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.youth-board-head h3 {
+  font-size: 14px;
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+.youth-board-info {
+  font-size: 12px;
+  color: var(--ink-soft);
+  line-height: 1.6;
+  background: var(--primary-soft);
+  border-radius: 4px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+.youth-warn-banner {
+  background: var(--error-soft);
+  border: 1px solid #fecaca;
+  color: var(--error);
+  border-radius: 6px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.youth-card {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--white);
+  padding: 14px 16px;
+  margin-bottom: 10px;
+}
+.youth-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.youth-card-head .ttl {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.status-pill {
+  font-size: 11px;
+  padding: 3px 9px;
+  border-radius: 11px;
+  font-weight: 600;
+}
+.status-pill.ok { background: var(--ok-soft); color: var(--ok); }
+.status-pill.ng { background: var(--error-soft); color: var(--error); }
+.status-pill.warn { background: var(--warn-soft); color: var(--warn); }
+.youth-fields {
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  line-height: 1.9;
+}
+.youth-fields .item {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px dashed var(--line);
+  padding: 4px 0;
+}
+.youth-fields .item:last-child { border-bottom: 0; }
+.youth-fields .item .label { color: var(--ink-soft); }
+.youth-fields .item .val { font-variant-numeric: tabular-nums; }
+.youth-fields .item .val.empty { color: var(--mute); font-style: italic; }
+.youth-fields .item .val.filled { color: var(--ink); font-weight: 500; }
+
+@media (max-width: 760px) {
+  .app { grid-template-columns: 1fr; padding: 0 8px; }
+  .nav-wrap { position: static; }
+  .time-pattern .field-row { grid-template-columns: 1fr; }
+  .page-title-bar { flex-wrap: wrap; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== アプリ共通ヘッダ ===== -->
+<header class="app-header">
+  <div class="app-header-row1">
+    <div class="app-logo">handy</div>
+    <div class="school-toggle">
+      <button class="active">高校</button>
+      <button>専門学校</button>
+    </div>
+    <div class="app-header-right">
+      <a>⚙ 設定</a>
+      <a>? ご利用ガイド</a>
+      <span>山田 太郎 ▾</span>
+    </div>
+  </div>
+  <div class="app-header-row2">
+    <a>掲載</a>
+    <a class="active">求人</a>
+    <a>特集記事</a>
+    <a>学校</a>
+  </div>
+</header>
+
+<!-- ===== ページタイトル ===== -->
+<div class="page-title-bar">
+  <h1 class="page-title">求人登録フォーム</h1>
+  <a class="precheck-link" onclick="openPrecheckModal(true)">
+    <span class="i">i</span>登録前の注意事項
+  </a>
+  <div class="page-actions">
+    <button class="btn ghost">キャンセル</button>
+    <button class="btn primary" onclick="onSave()">保存</button>
+  </div>
+</div>
+
+<div class="app" id="app"></div>
+
+<div class="save-bar">
+  <div class="status">
+    必須項目の進捗 <span class="num" id="status-required">0</span> / <span id="status-required-total">0</span>　・
+    任意項目 <span class="num" id="status-optional">0</span> 入力済み
+  </div>
+  <div class="save-actions">
+    <button class="btn primary" onclick="onSave()">保存</button>
+  </div>
+</div>
+
+<div id="modal-root"></div>
+
+<script>
+// ========================================
+// SECTIONS
+// ========================================
+const SECTIONS = [
+  {key:'A', name:'企業情報',           desc:'事業者の基本情報を入力します'},
+  {key:'B', name:'仕事内容',           desc:'求人の職種・業務内容を入力します'},
+  {key:'C', name:'給与・待遇',         desc:'給与・諸手当・退職金等を入力します'},
+  {key:'D', name:'勤務時間・休日',     desc:'勤務形態・労働時間・休日を入力します'},
+  {key:'E', name:'就業場所',           desc:'就業地・拠点を入力します'},
+  {key:'F', name:'社会保険・福利厚生', desc:'加入保険・福利厚生を入力します'},
+  {key:'G', name:'応募資格・選考',     desc:'応募要件・選考プロセスを入力します'},
+];
+
+function PREFS() {
+  return ['北海道','青森県','岩手県','宮城県','秋田県','山形県','福島県','茨城県','栃木県','群馬県','埼玉県','千葉県','東京都','神奈川県','新潟県','富山県','石川県','福井県','山梨県','長野県','岐阜県','静岡県','愛知県','三重県','滋賀県','京都府','大阪府','兵庫県','奈良県','和歌山県','鳥取県','島根県','岡山県','広島県','山口県','徳島県','香川県','愛媛県','高知県','福岡県','佐賀県','長崎県','熊本県','大分県','宮崎県','鹿児島県','沖縄県'];
+}
+
+function GRAD_YEARS() {
+  const arr = [];
+  for (let y = 2026; y <= 2029; y++) arr.push(`${y}年3月卒`);
+  return arr;
+}
+
+// ========================================
+// FIELDS（項目定義書と完全一致）
+// ========================================
+const FIELDS = [
+  // ---- A 企業基本情報 ----
+  {id:'A1', sec:'A', label:'事業者種別', type:'radio', opts:['法人','個人事業主'], reqCat:'req', readonly:true, v:'法人'},
+  {id:'A2', sec:'A', label:'募集企業名／屋号', type:'text', reqCat:'req', ph:'例）株式会社〇〇',
+    note:'実際に採用契約を結ぶ企業の正式名称を入力してください。グループ名のみの表記はできません（例：「〇〇グループ」は不可、「株式会社〇〇」は可）'},
+  {id:'A3', sec:'A', label:'募集企業名カナ／屋号カナ', type:'text', reqCat:'req', ph:'例）カブシキガイシャマルマル',
+    help:'全角カタカナで入力してください'},
+  {id:'A4', sec:'A', label:'代表者名', type:'text', reqCat:'cond-req', ph:'例）山田 太郎', showIf:{id:'A1', eq:'個人事業主'}},
+  {id:'A5', sec:'A', label:'法人番号', type:'text', reqCat:'cond-req', ph:'例）1234567890123', showIf:{id:'A1', eq:'法人'},
+    help:'国税庁の法人番号公表サイトで確認できます'},
+  {id:'A6', sec:'A', label:'本社所在地（都道府県）', type:'select', opts:PREFS(), reqCat:'req'},
+  {id:'A7', sec:'A', label:'本社所在地（市区町村）', type:'text', reqCat:'req', ph:'例）〇〇区'},
+  {id:'A8', sec:'A', label:'本社所在地（町名・番地以降）', type:'text', reqCat:'req', ph:'例）〇〇1-2-3 〇〇ビル5F'},
+  {id:'A9', sec:'A', label:'電話番号', type:'tel', reqCat:'req', ph:'例）03-1234-5678',
+    help:'求職者・学校からの問い合わせに対応できる番号を入力してください'},
+  {id:'A10',sec:'A', label:'設立年月', type:'year_month', reqCat:'req'},
+  {id:'A11',sec:'A', label:'ホームページ', type:'url_proto', reqCat:'optional', ph:'例）www.example.co.jp'},
+  {id:'A12',sec:'A', label:'資本金', type:'text', reqCat:'optional', ph:'例）100億円（2025年1月時点）',
+    help:'時点を併記することを推奨します'},
+  {id:'A13',sec:'A', label:'従業員数', type:'text', reqCat:'optional', ph:'例）130名（アルバイトを含む）',
+    help:'集計基準（正社員のみ・全員など）を添えると求職者に伝わりやすくなります'},
+  {id:'A14',sec:'A', label:'企業紹介・事業内容', type:'textarea', reqCat:'optional',
+    ph:'例）私たちは〇〇を通じて地域の安全を支える会社です。創業〇〇年の実績と信頼を持ち、若手技術者の育成に力を入れています',
+    note:'国籍・性別・年齢等で特定の層を排除・優遇するような表現は使用できません'},
+
+  // ---- B 仕事内容 ----
+  {id:'B1', sec:'B', label:'卒業年', type:'select', opts:GRAD_YEARS(), reqCat:'req'},
+  {id:'B2', sec:'B', label:'職種名', type:'text', reqCat:'req', ph:'例）自動車整備士、Webエンジニア、看護師',
+    note:'性別を連想させる職種名（「ガードマン」「看護婦」等）は使用できません。「警備員」「看護師」等の中立的な表現を使用してください'},
+  {id:'B3', sec:'B', label:'職業分野', type:'select', opts:['IT','医療','サービス','製造','その他'], reqCat:'req'},
+  {id:'B4', sec:'B', label:'雇用形態', type:'select', opts:['正社員','契約社員'], reqCat:'req'},
+  {id:'B5', sec:'B', label:'労働契約期間', type:'radio', opts:['期間の定めなし（無期）','期間の定めあり（有期）'], reqCat:'cond-req', showIf:{id:'B4', eq:'契約社員'}},
+  {id:'B6', sec:'B', label:'契約期間', type:'text', reqCat:'cond-req', ph:'例）1年（更新あり）', showIf:{id:'B5', eq:'期間の定めあり（有期）'}},
+  {id:'B7', sec:'B', label:'契約更新の有無', type:'radio', opts:['あり','条件付きあり','なし'], reqCat:'cond-req', showIf:{id:'B5', eq:'期間の定めあり（有期）'}},
+  {id:'B8', sec:'B', label:'契約更新の基準', type:'textarea', reqCat:'cond-req', ph:'例）契約期間満了時の業務量および勤務成績・態度により判断', showIf:{id:'B7', in:['あり','条件付きあり']},
+    note:'「諸般の事情により判断」等の抽象的な記載は認められません。具体的な判断基準を記載してください'},
+  {id:'B9', sec:'B', label:'通算契約期間または更新回数の上限', type:'text', reqCat:'cond-req', ph:'例）通算5年まで ／ 更新3回まで ／ 上限なし', showIf:{id:'B5', eq:'期間の定めあり（有期）'},
+    note:'2024年4月より必須の記載事項です。上限がない場合も「上限なし」と明記してください'},
+  {id:'B10',sec:'B', label:'求人数（採用人数）', type:'number', reqCat:'req', ph:'例）3', unit:'名'},
+  {id:'B11',sec:'B', label:'業務内容', type:'textarea', reqCat:'req', ph:'例）〇〇の設計・開発・テストを担当していただきます',
+    note:'性別・年齢・国籍を限定・排除する表現は使用できません。特定の性別のみを募集する場合（芸能・芸術・風紀上の理由等）は、必然性の理由をこの欄に明記してください'},
+  {id:'B12',sec:'B', label:'業務内容の変更の範囲', type:'textarea', reqCat:'req', ph:'例）雇入れ直後：〇〇業務／変更の範囲：会社の定める業務全般',
+    note:'2024年4月より必須の記載事項です。「雇入れ直後の業務」と「将来変更しうる業務の範囲」の両方を記載してください'},
+  {id:'B13',sec:'B', label:'研修・教育制度', type:'textarea', reqCat:'optional', ph:'例）入社後〇週間の集合研修、OJT制度あり。外部セミナー参加補助あり'},
+
+  // ---- C 給与・待遇 ----
+  {id:'C1', sec:'C', label:'基本給（MIN）', type:'number', reqCat:'req', ph:'例）200000', unit:'円',
+    note:'募集する職種・区分のうち最も低い基本給を入力してください。都道府県の最低賃金を下回る金額は設定できません。「応相談」等の数値のない記載は認められません。年俸制の場合は12で割った月額を入力してください'},
+  {id:'C2', sec:'C', label:'基本給補足', type:'textarea', reqCat:'optional', charLimit:300,
+    ph:'例）修業年数・保有資格により下記の通り\n2年制卒（2級整備士）：210,000円\n3年制卒（2級整備士）：220,000円',
+    note:'修業年数・保有資格等により給与が異なる場合はこちらに記載してください。すべての区分で最低賃金を上回ることをご確認ください。年俸制の場合はその旨を補足してください（例：「年俸制 280万円〜／12分割で月額支給」）'},
+  {id:'C3', sec:'C', label:'昇給の有無', type:'radio', opts:['あり','なし'], reqCat:'req'},
+  {id:'C4', sec:'C', label:'昇給の詳細', type:'text', reqCat:'optional', ph:'例）年1回（4月）、前年度実績：平均5,000円'},
+  {id:'C5', sec:'C', label:'賞与の有無', type:'radio', opts:['あり','なし'], reqCat:'req'},
+  {id:'C6', sec:'C', label:'賞与の詳細', type:'text', reqCat:'optional', ph:'例）年2回（6月・12月）、前年度実績：計4ヶ月分'},
+  {id:'C7', sec:'C', label:'締め日・支払日', type:'text', reqCat:'optional', ph:'例）毎月末締め・翌月25日払い'},
+  {id:'C8', sec:'C', label:'固定残業代の有無', type:'radio', opts:['あり','なし'], reqCat:'req'},
+  {id:'C9', sec:'C', label:'固定残業代（時間数）', type:'number', reqCat:'cond-req', ph:'例）20', unit:'時間', showIf:{id:'C8', eq:'あり'},
+    note:'固定残業時間は月45時間以内で設定してください。これは「想定残業時間（みなし）」であり、実際に発生する残業時間とは別の概念です。**実際の月平均時間外労働時間は別途入力してください**'},
+  {id:'C10',sec:'C', label:'固定残業代（金額）', type:'number', reqCat:'cond-req', ph:'例）30000', unit:'円', showIf:{id:'C8', eq:'あり'},
+    note:'固定残業代は基本給とは別に明示する必要があります。「基本給に含む」という表記はできません'},
+  {id:'C11',sec:'C', label:'固定残業時間超過分の扱い', type:'text', reqCat:'cond-req', ph:'例）〇〇時間を超える分は別途割増賃金を支給', showIf:{id:'C8', eq:'あり'},
+    note:'固定残業時間を超えた場合の取り扱いを具体的に記載してください'},
+  {id:'C12',sec:'C', label:'定額的に支払われる手当（全員一律）', type:'allowance', reqCat:'optional',
+    note:'役職・資格・勤続年数などに関係なく、全従業員に毎月同額で支払われる手当のみ入力してください。条件付きの手当は「その他手当」欄へ'},
+  {id:'C13',sec:'C', label:'その他手当・条件付き手当', type:'allowance', reqCat:'optional'},
+  {id:'C14',sec:'C', label:'退職金制度', type:'radio-with-text', opts:['あり','なし'], reqCat:'optional', textPlaceholder:'例）あり（勤続3年以上・中退共加入）'},
+  {id:'C15',sec:'C', label:'試用期間の有無', type:'radio', opts:['あり','なし'], reqCat:'req'},
+  {id:'C16',sec:'C', label:'試用期間（期間）', type:'number', reqCat:'cond-req', ph:'例）3', unit:'ヶ月', showIf:{id:'C15', eq:'あり'},
+    note:'試用期間は一般的に3〜6ヶ月以内が適切です'},
+  {id:'C17',sec:'C', label:'試用期間中の労働条件変更', type:'radio', opts:['変更あり（条件詳細は下記）','変更なし（本採用と同条件）'], reqCat:'cond-req', showIf:{id:'C15', eq:'あり'}},
+  {id:'C18',sec:'C', label:'試用期間中の条件詳細', type:'text', reqCat:'cond-req', ph:'例）期間中は基本給の95%を支給（月給〇〇〇,000円）', showIf:{id:'C17', eq:'変更あり（条件詳細は下記）'},
+    note:'試用期間中も有給休暇は雇入れから6ヶ月後に法定付与されます。「試用期間中は有給なし」等の記載はできません'},
+  {id:'C19',sec:'C', label:'特定（産業別）最低賃金の適用有無', type:'radio', opts:['該当する','該当しない','不明'], reqCat:'req',
+    note:'自社の事業所が特定（産業別）最低賃金の対象業種に該当するかをお選びください。特定最低賃金は、地域別最低賃金より高い水準で設定される産業別の最低賃金です（例：鉄鋼業、電子部品・電気機械器具製造業、自動車（新車）小売業 等）。判定は事業所単位かつ主要な経済活動で行います。不明な場合は、所在地の労働基準監督署または都道府県労働局にお問い合わせください。詳細は[厚労省 特定最低賃金一覧](https://saiteichingin.mhlw.go.jp/table/page_indlist_nationallist.html)を参照してください'},
+
+  // ---- D 勤務時間・休日 ----
+  {id:'D1', sec:'D', label:'勤務形態', type:'select', opts:['通常の固定時間制','交替制（シフト制）','フレックスタイム制','裁量労働制','変形労働時間制'], reqCat:'req',
+    note:'該当する勤務形態を1つ選択してください。「変形労働時間制 × シフト制」のような併用の場合は、主たる運用形態（多くの場合は「交替制（シフト制）」）を選択し、変形労働時間制の併用については勤務形態の補足に記載してください。フレックスタイム制・裁量労働制・変形労働時間制を採用する場合は、労使協定の締結および労働基準監督署への届出が法律で義務付けられています'},
+  {id:'D2', sec:'D', label:'変形労働時間制の単位', type:'select', opts:['1ヶ月単位','1年単位','1週間単位非定型的'], reqCat:'cond-req', showIf:{id:'D1', eq:'変形労働時間制'},
+    note:'勤務形態で「変形労働時間制」を選択した場合のみ入力できます。1週間単位非定型的の場合は、小売業・旅館・料理店・飲食店かつ従業員30人未満であることが条件です。いずれの単位を選択する場合も、労使協定の締結および労働基準監督署への届出が必要です'},
+  {id:'D3', sec:'D', label:'勤務形態の補足', type:'textarea', reqCat:'optional', dynamicReq:'D3',
+    ph:'例）1か月単位の変形労働時間制 ／ コアタイム10:00〜15:00 ／ 専門業務型 1日8時間みなし',
+    note:'勤務形態で「通常の固定時間制」以外を選択した場合、ここに詳細を記載してください。月間/年間の総所定労働時間は所定労働時間（1日）と年間休日数から自動計算されるため、ここに数値を記載する必要はありません'},
+  {id:'D4', sec:'D', label:'就業時間（始業1）', type:'time', reqCat:'req', timePattern:1, dynamicReq:'D4',
+    note:'交替制・シフト制・変形労働時間制で複数パターンがある場合は「＋就業時間パターンを追加する」から最大3パターンまで登録できます。フレックスタイム制・裁量労働制を選択した場合は、参考となる標準勤務時間の例として入力できます（求職者に対する固定指定としては機能しません）'},
+  {id:'D5', sec:'D', label:'就業時間（終業1）', type:'time', reqCat:'req', timePattern:1, dynamicReq:'D4',
+    note:'フレックスタイム制・裁量労働制では、参考となる標準勤務時間の例として入力できます'},
+  {id:'D6', sec:'D', label:'就業時間（始業2）', type:'time', reqCat:'optional', timePattern:2,
+    note:'交替制（シフト制）・変形労働時間制で複数パターンがある場合のみ入力してください'},
+  {id:'D7', sec:'D', label:'就業時間（終業2）', type:'time', reqCat:'optional', timePattern:2},
+  {id:'D8', sec:'D', label:'就業時間（始業3）', type:'time', reqCat:'optional', timePattern:3},
+  {id:'D9', sec:'D', label:'就業時間（終業3）', type:'time', reqCat:'optional', timePattern:3},
+  {id:'D10',sec:'D', label:'休憩時間', type:'number', reqCat:'req', ph:'例）60', unit:'分',
+    note:'労働時間が6時間超の場合は45分以上、8時間超の場合は60分以上の休憩が法律で義務付けられています'},
+  {id:'D11',sec:'D', label:'所定労働時間（1日）', type:'number', reqCat:'req', ph:'例）8', unit:'時間',
+    note:'フレックスタイム制では「標準労働時間」、裁量労働制では「1日のみなし労働時間」として入力してください。変形労働時間制の場合、月平均所定労働時間は 1日の所定労働時間 ×（365−年間休日数）÷ 12 で自動算出されます'},
+  {id:'D12',sec:'D', label:'時間外労働の有無', type:'radio', opts:['あり','なし'], reqCat:'req', dynamicReq:'D12',
+    note:'フレックスタイム制・裁量労働制を選択した場合は入力できません。フレックスタイム制は清算期間内の総労働時間を超えた分、裁量労働制はみなし労働時間制のため通常の時間外労働の概念が適用されません'},
+  {id:'D13',sec:'D', label:'月平均時間外労働時間', type:'number', reqCat:'cond-req', ph:'例）20', unit:'時間', showIf:{id:'D12', eq:'あり'},
+    note:'実績に基づく月平均の総残業時間を入力してください（固定残業時間を含めた実際の発生量）。月45時間を超える設定はできません。時間外労働を行わせる場合は、36協定（労使協定）を締結し労働基準監督署に届出していることが法律で義務付けられています（労働基準法第36条）'},
+  {id:'D14',sec:'D', label:'36協定の特別条項', type:'check-with-text', opts:['特別条項あり'], reqCat:'optional', textPlaceholder:'例）繁忙期（12月〜1月）のみ月60時間まで延長可能', showIf:{id:'D12', eq:'あり'},
+    note:'36協定の特別条項を適用している場合のみチェックしてください。特別条項を適用するには、通常の36協定とは別に特別条項付き36協定を締結し、労働基準監督署への届出が必要です'},
+  {id:'D15',sec:'D', label:'休日区分', type:'multicheck', opts:['月曜','火曜','水曜','木曜','金曜','土曜','日曜','祝日','その他'], reqCat:'req',
+    note:'該当する休日を全て選択してください（複数選択可）。1つ以上の選択が必須です。「その他」を選択した場合は、休日の補足に具体的な内容を記載してください'},
+  {id:'D16',sec:'D', label:'休日の補足', type:'text', reqCat:'optional', ph:'例）完全週休2日制（土日）、年末年始（12/29〜1/3）、夏季休暇、シフト制（月8〜10日）',
+    note:'「休日区分」で「その他」を選択した場合は、ここに具体的な休日を記載してください。シフト制の場合も「月8日休み」等の運用を補足してください'},
+  {id:'D17',sec:'D', label:'年間休日数', type:'number', reqCat:'req', ph:'例）124', unit:'日'},
+  {id:'D18',sec:'D', label:'休暇制度', type:'check-with-text', opts:['有給休暇','夏季休暇','慶弔休暇','その他'], reqCat:'optional', textPlaceholder:'例）有給休暇（入社6ヶ月後10日付与）、夏季休暇、慶弔休暇',
+    note:'有給休暇は雇入れから6ヶ月・出勤率80%以上で10日付与が法律で定められています。付与タイミングを「入社1年後」等と記載することはできません'},
+
+  // ---- E 就業場所 ----
+  {id:'E1', sec:'E', label:'都道府県', type:'select', opts:PREFS(), reqCat:'req',
+    note:'都道府県をまたぐ複数拠点への配属がある場合は、都道府県ごとに別の求人票を作成してください'},
+  {id:'E6', sec:'E', label:'転勤の有無', type:'radio-with-text', opts:['あり','条件付きあり','なし'], reqCat:'optional', textPlaceholder:'例）本人の希望と業務状況に応じて検討',
+    note:'転居を伴う転勤に応じることを無条件に要件とすることは、男女雇用機会均等法上の間接差別にあたります。業務上転勤がある仕事であれば「転勤可能な方」を条件とすることは可能です'},
+  {id:'E7', sec:'E', label:'就業場所の変更の範囲', type:'textarea', reqCat:'req', ph:'例）雇入れ直後：〇〇本社勤務／変更の範囲：会社の定める事業所',
+    note:'2024年4月より必須の記載事項です。「雇入れ直後の就業場所」と「将来変更しうる就業場所の範囲」の両方を記載してください'},
+  {id:'E8', sec:'E', label:'リモートワーク可否', type:'select', opts:['不可','一部可','フルリモート可'], reqCat:'optional'},
+  {id:'E9', sec:'E', label:'受動喫煙防止措置', type:'select', opts:['敷地内全面禁煙','屋内禁煙（屋外喫煙所あり）','喫煙室あり','喫煙可'], reqCat:'req',
+    note:'健康増進法により、就業場所の受動喫煙防止措置の明示が義務付けられています'},
+
+  // ---- F 社会保険・福利厚生 ----
+  {id:'F1', sec:'F', label:'健康保険',     type:'checkbox', reqCat:'req', checkLabel:'加入あり'},
+  {id:'F2', sec:'F', label:'厚生年金保険', type:'checkbox', reqCat:'req', checkLabel:'加入あり'},
+  {id:'F3', sec:'F', label:'雇用保険',     type:'checkbox', reqCat:'req', checkLabel:'加入あり'},
+  {id:'F4', sec:'F', label:'労災保険',     type:'checkbox', reqCat:'req', checkLabel:'加入あり'},
+  {id:'F5', sec:'F', label:'社会保険加入条件の補足', type:'text', reqCat:'optional', ph:'例）試用期間終了後に加入',
+    note:'試用期間中の扱いが本採用と異なる場合のみ入力してください'},
+  {id:'F6', sec:'F', label:'社宅・寮制度', type:'text', reqCat:'optional', ph:'例）社員寮あり（月10,000円・光熱費別）',
+    note:'現物給付・制度のみ記載。住宅手当（金銭）は給与・待遇セクションの手当欄へ'},
+  {id:'F7', sec:'F', label:'その他福利厚生', type:'textarea', reqCat:'optional', ph:'例）資格取得補助制度、健康診断（年1回）、財形貯蓄制度',
+    note:'通勤手当・住宅手当等の金銭的な手当は「給与・待遇」セクションの手当欄に記載してください'},
+
+  // ---- G 応募資格・選考 ----
+  {id:'G1', sec:'G', label:'応募要件（必須資格・免許）', type:'textarea', reqCat:'optional', ph:'例）普通自動車免許（AT限定可）、第二種電気工事士',
+    note:'年齢・性別・国籍を条件とすることは原則禁止です。年齢・性別を限定する場合は法令上の例外事由に該当する場合のみ可能で、その理由をこの欄に明記してください（例：「長期勤続によるキャリア形成のため35歳未満・経験不問」）'},
+  {id:'G2', sec:'G', label:'歓迎要件（尚可）', type:'textarea', reqCat:'optional', ph:'例）基本情報技術者試験、TOEIC600点以上'},
+  {id:'G3', sec:'G', label:'求める人物像・スキル', type:'textarea', reqCat:'optional', ph:'例）主体的に行動できる方、チームでの協働を大切にできる方',
+    note:'性別・年齢・国籍・外見・身長・体重・体力を条件とする表現は使用できません。「明るい性格の方」等の性格を条件とする表現も避けてください'},
+  {id:'G4', sec:'G', label:'留学生歓迎', type:'toggle', onLabel:'歓迎', offLabel:'未設定', reqCat:'optional',
+    note:'留学生を限定・優遇・排除する表記はできません。「外国人・留学生歓迎」という表記も使用できません。「留学生歓迎」「留学生OK」の表現のみ可能です'},
+  {id:'G5', sec:'G', label:'既卒（卒業後3年以内）歓迎', type:'toggle', onLabel:'歓迎', offLabel:'未設定', reqCat:'optional'},
+  {id:'G6', sec:'G', label:'選考フロー', type:'textarea', reqCat:'optional', ph:'例）書類選考 → 一次面接（WEB）→ 最終面接（対面）→ 内定'},
+  {id:'G7', sec:'G', label:'入社予定時期', type:'year_month', reqCat:'optional'},
+  {id:'G8', sec:'G', label:'募集期間（開始）', type:'year_month_day', reqCat:'optional'},
+  {id:'G9', sec:'G', label:'募集期間（終了）', type:'year_month_day', reqCat:'optional'},
+  {id:'G10',sec:'G', label:'担当者・問い合わせ先', type:'text', reqCat:'optional', ph:'例）人事部 採用担当：田中　TEL: 03-1234-5678'},
+  {id:'G11',sec:'G', label:'応募方法・持ち物', type:'textarea', reqCat:'req', ph:'例）マイページよりご応募ください。\n\n【応募時に必要なもの】\n・履歴書\n・成績証明書\n・卒業見込証明書\n\n【面接時にお持ちください】\n・上記書類一式\n・ポートフォリオ（あれば）',
+    note:'応募時（郵送等）に障害者手帳のコピーを事前提出させることはできません。面接時の持参確認は可能です'},
+  {id:'G12',sec:'G', label:'求人ページURL', type:'url_proto', reqCat:'optional', ph:'例）example.com/recruit/engineer'},
+];
+
+// E 拠点リピーター
+const E_LOC_FIELDS = [
+  {id:'E2',  label:'郵便番号',          type:'text',   reqCat:'optional', ph:'例）123-4567'},
+  {id:'E3',  label:'市区町村',          type:'text',   reqCat:'req',      ph:'例）〇〇区'},
+  {id:'E4',  label:'町名/番地以降',     type:'text',   reqCat:'optional', ph:'例）〇〇1-2-3 〇〇ビル5F'},
+  {id:'E5',  label:'店舗名/施設名',     type:'text',   reqCat:'optional', ph:'例）〇〇渋谷本店'},
+];
+
+// 初期値セットアップ
+FIELDS.forEach(f => {
+  if (f.v !== undefined) {
+    // 既に v が設定されている（A1など）はスキップ
+    if (f.type === 'radio-with-text' || f.type === 'check-with-text') f.textV = '';
+    return;
+  }
+  if (f.type === 'multicheck' || f.type === 'check-with-text') f.v = [];
+  else if (f.type === 'checkbox' || f.type === 'toggle') f.v = false;
+  else if (f.type === 'allowance') f.v = [{name:'',amount:''},{name:'',amount:''},{name:'',amount:''}];
+  else if (f.type === 'url_proto') { f.v = ''; f.protoV = 'https://'; }
+  else if (f.type === 'year_month') { f.v = ''; f.yearV = ''; f.monthV = ''; }
+  else if (f.type === 'year_month_day') { f.v = ''; f.yearV = ''; f.monthV = ''; f.dayV = ''; }
+  else f.v = '';
+  if (f.type === 'radio-with-text' || f.type === 'check-with-text') f.textV = '';
+});
+
+// ========================================
+// 青少年雇用情報（参照ダミーデータ）
+// ========================================
+const YOUTH_DATA = {
+  ア: {
+    label: '類型ア：募集・採用に関する状況',
+    items: [
+      {id:'A-15', label:'過去3年間の新卒採用者数', filled:true,  val:'12名'},
+      {id:'A-16', label:'過去3年間の新卒離職者数', filled:false, val:'未入力'},
+      {id:'A-17', label:'平均勤続年数',            filled:true,  val:'8.5年'},
+    ],
+  },
+  イ: {
+    label: '類型イ：職業能力の開発・向上に関する取組',
+    items: [
+      {id:'A-18', label:'研修の有無・内容',       filled:false, val:'未入力'},
+      {id:'A-19', label:'自己啓発支援制度',       filled:false, val:'未入力'},
+      {id:'A-20', label:'メンター制度',           filled:false, val:'未入力'},
+      {id:'A-21', label:'キャリアコンサルティング制度', filled:false, val:'未入力'},
+      {id:'A-22', label:'社内検定等の制度',       filled:false, val:'未入力'},
+    ],
+  },
+  ウ: {
+    label: '類型ウ：雇用管理に関する状況',
+    items: [
+      {id:'A-23', label:'月平均所定外労働時間',   filled:true,  val:'17.5時間'},
+      {id:'A-24', label:'有給休暇取得率',         filled:true,  val:'68.0%'},
+      {id:'A-25', label:'育児休業取得者数',       filled:true,  val:'女5名/男1名'},
+      {id:'A-26', label:'役員に占める女性の割合', filled:false, val:'未入力'},
+      {id:'A-27', label:'管理職に占める女性の割合', filled:false, val:'未入力'},
+    ],
+  },
+};
+
+// ========================================
+// State
+// ========================================
+let currentSec = 'A';
+let errors = {};
+let touched = {};
+let submitted = false;
+let lastSuccess = false;
+let openNotes = {};
+let eLocations = [{'E2':'','E3':'','E4':'','E5':''}];
+
+// guide-toggle 初期表示=展開
+FIELDS.forEach(f => { if (f.note) openNotes[f.id] = true; });
+
+// ========================================
+// Utilities
+// ========================================
+function getFieldValue(id) { const f = FIELDS.find(x => x.id === id); return f ? f.v : ''; }
+
+function getD1Mode() { return getFieldValue('D1'); }
+function isFieldHiddenByD1(fieldId) {
+  const m = getD1Mode();
+  if (!m) return false;
+  if (m === 'フレックスタイム制' || m === '裁量労働制') {
+    if (['D6','D7','D8','D9','D12','D13','D14'].includes(fieldId)) return true;
+  }
+  if (m === '通常の固定時間制') {
+    if (['D6','D7','D8','D9'].includes(fieldId)) return true;
+  }
+  return false;
+}
+
+function isVisible(field) {
+  if (isFieldHiddenByD1(field.id)) return false;
+  if (!field.showIf) return true;
+  const c = field.showIf;
+  const v = getFieldValue(c.id);
+  let ok = c.eq !== undefined ? v === c.eq : (c.in ? c.in.includes(v) : true);
+  if (c.and) {
+    const v2 = getFieldValue(c.and.id);
+    const ok2 = c.and.eq !== undefined ? v2 === c.and.eq : (c.and.in ? c.and.in.includes(v2) : true);
+    ok = ok && ok2;
+  }
+  return ok;
+}
+
+function dynamicReqCat(field) {
+  if (field.dynamicReq === 'D3') {
+    const m = getD1Mode();
+    if (m === 'フレックスタイム制' || m === '裁量労働制' || m === '変形労働時間制') return 'cond-req';
+    return 'optional';
+  }
+  if (field.dynamicReq === 'D4') {
+    const m = getD1Mode();
+    if (m === 'フレックスタイム制' || m === '裁量労働制') return 'optional';
+    return 'req';
+  }
+  if (field.dynamicReq === 'D12') {
+    const m = getD1Mode();
+    if (m === 'フレックスタイム制' || m === '裁量労働制') return 'optional';
+    return 'req';
+  }
+  return field.reqCat;
+}
+
+function isRequiredNow(field) {
+  if (!isVisible(field)) return false;
+  if (field.readonly) return false;
+  const cat = dynamicReqCat(field);
+  return cat === 'req' || cat === 'req2024' || cat === 'cond-req';
+}
+
+function fieldIsEmpty(f, v) {
+  if (f.type === 'checkbox' || f.type === 'toggle') return v !== true;
+  if (f.type === 'multicheck' || f.type === 'check-with-text') return !v || (Array.isArray(v) && v.length === 0);
+  if (f.type === 'radio-with-text') return !v;
+  if (f.type === 'allowance') {
+    if (!Array.isArray(v)) return true;
+    return v.every(r => !r.name && !r.amount);
+  }
+  if (f.type === 'year_month') return !f.yearV || !f.monthV;
+  if (f.type === 'year_month_day') return !f.yearV || !f.monthV || !f.dayV;
+  return v === undefined || v === null || String(v).trim() === '';
+}
+
+function validateField(field) {
+  if (!isVisible(field)) return null;
+  if (field.readonly) return null;
+  const v = field.v;
+  if (isRequiredNow(field) && fieldIsEmpty(field, v)) return '必須項目です';
+  if (field.charLimit && typeof v === 'string' && v.length > field.charLimit) {
+    return `${field.charLimit}文字以内（現在${v.length}文字）`;
+  }
+  return null;
+}
+
+function validateAll() {
+  const errs = {};
+  FIELDS.forEach(f => {
+    if (!isVisible(f)) return;
+    const e = validateField(f);
+    if (e) errs[f.id] = e;
+  });
+  E_LOC_FIELDS.forEach(tpl => {
+    eLocations.forEach((loc, i) => {
+      const required = tpl.reqCat === 'req' && i === 0;
+      if (required && fieldIsEmpty(tpl, loc[tpl.id])) errs[`${tpl.id}@${i}`] = '必須項目です';
+    });
+  });
+  return errs;
+}
+
+function getRequiredProgress(sec) {
+  let total = 0, filled = 0;
+  FIELDS.filter(f => (sec ? f.sec === sec : true) && isVisible(f) && isRequiredNow(f)).forEach(f => {
+    total++;
+    if (!fieldIsEmpty(f, f.v)) filled++;
+  });
+  if (!sec || sec === 'E') {
+    E_LOC_FIELDS.filter(t => t.reqCat === 'req').forEach(t => {
+      total++;
+      if (!fieldIsEmpty(t, eLocations[0][t.id])) filled++;
+    });
+  }
+  return {total, filled};
+}
+
+function getOptionalFilledCount() {
+  let n = 0;
+  FIELDS.forEach(f => {
+    if (!isVisible(f)) return;
+    const cat = dynamicReqCat(f);
+    if (cat !== 'optional') return;
+    if (!fieldIsEmpty(f, f.v)) n++;
+  });
+  return n;
+}
+
+function sectionErrorCount(sec) {
+  return Object.keys(errors).filter(k => {
+    const baseId = k.split('@')[0];
+    const f = FIELDS.find(x => x.id === baseId);
+    if (f) return f.sec === sec;
+    if (sec === 'E' && E_LOC_FIELDS.some(x => x.id === baseId)) return true;
+    return false;
+  }).length;
+}
+
+// ========================================
+// Handlers
+// ========================================
+function onFieldInput(id, val) {
+  const f = FIELDS.find(x => x.id === id); if (!f) return;
+  f.v = val;
+  updateSaveBar();
+  if (f.sec === 'C') refreshEstimate();
+}
+function onFieldChange(id, val) {
+  const f = FIELDS.find(x => x.id === id); if (!f) return;
+  f.v = val;
+  if (errors[id]) { const e = validateField(f); if (!e) delete errors[id]; }
+  render();
+}
+function onFieldText(id, textVal) {
+  const f = FIELDS.find(x => x.id === id); if (!f) return;
+  f.textV = textVal;
+}
+function onMultiCheck(id, optVal, checked) {
+  const f = FIELDS.find(x => x.id === id); if (!f) return;
+  if (!Array.isArray(f.v)) f.v = [];
+  if (checked) { if (!f.v.includes(optVal)) f.v.push(optVal); }
+  else { f.v = f.v.filter(x => x !== optVal); }
+  if (errors[id]) { const e = validateField(f); if (!e) delete errors[id]; }
+  render();
+}
+function onToggle(id) {
+  const f = FIELDS.find(x => x.id === id); if (!f) return;
+  f.v = !f.v;
+  render();
+}
+function onFieldBlur(id) {
+  touched[id] = true;
+  const f = FIELDS.find(x => x.id === id); if (!f) return;
+  const e = validateField(f);
+  if (e) errors[id] = e; else delete errors[id];
+  render();
+}
+
+// allowance（C-12,C-13）
+function onAllowanceChange(id, idx, key, val) {
+  const f = FIELDS.find(x => x.id === id); if (!f) return;
+  if (!Array.isArray(f.v)) f.v = [];
+  if (!f.v[idx]) f.v[idx] = {name:'',amount:''};
+  f.v[idx][key] = val;
+  updateSaveBar();
+  if (f.sec === 'C') refreshEstimate();
+}
+function addAllowance(id) {
+  const f = FIELDS.find(x => x.id === id); if (!f) return;
+  if (!Array.isArray(f.v)) f.v = [];
+  f.v.push({name:'',amount:''});
+  render();
+}
+function removeAllowance(id, idx) {
+  const f = FIELDS.find(x => x.id === id); if (!f) return;
+  if (!Array.isArray(f.v)) return;
+  f.v.splice(idx, 1);
+  if (f.v.length === 0) f.v.push({name:'',amount:''});
+  render();
+}
+
+// URL プロトコル
+function onProtoChange(id, val) {
+  const f = FIELDS.find(x => x.id === id); if (!f) return;
+  f.protoV = val;
+}
+
+// 年月/年月日
+function onYmdChange(id, key, val) {
+  const f = FIELDS.find(x => x.id === id); if (!f) return;
+  f[key + 'V'] = val;
+  if (f.type === 'year_month') {
+    f.v = (f.yearV && f.monthV) ? `${f.yearV}-${String(f.monthV).padStart(2,'0')}` : '';
+  } else if (f.type === 'year_month_day') {
+    f.v = (f.yearV && f.monthV && f.dayV) ? `${f.yearV}-${String(f.monthV).padStart(2,'0')}-${String(f.dayV).padStart(2,'0')}` : '';
+  }
+  if (errors[id]) { const e = validateField(f); if (!e) delete errors[id]; }
+  render();
+}
+
+// 拠点
+function onLocChange(idx, fieldId, val) { eLocations[idx][fieldId] = val; updateSaveBar(); }
+function onLocBlur(idx, fieldId) {
+  const tpl = E_LOC_FIELDS.find(x => x.id === fieldId);
+  const required = tpl.reqCat === 'req' && idx === 0;
+  const v = eLocations[idx][fieldId];
+  const ek = `${fieldId}@${idx}`;
+  if (required && fieldIsEmpty(tpl, v)) errors[ek] = '必須項目です'; else delete errors[ek];
+  render();
+}
+function addLocation() { eLocations.push({'E2':'','E3':'','E4':'','E5':''}); render(); }
+function removeLocation(idx) {
+  if (eLocations.length === 1) return;
+  eLocations.splice(idx, 1);
+  Object.keys(errors).forEach(k => { if (k.endsWith('@'+idx)) delete errors[k]; });
+  render();
+}
+
+function toggleNote(id) { openNotes[id] = !openNotes[id]; render(); }
+
+function navTo(secKey) {
+  currentSec = secKey;
+  window.scrollTo({top:0, behavior:'smooth'});
+  render();
+}
+
+function onSave() {
+  errors = validateAll();
+  Object.keys(errors).forEach(k => touched[k] = true);
+  submitted = true;
+  if (Object.keys(errors).length === 0) { lastSuccess = true; render(); return; }
+  lastSuccess = false;
+  const firstErr = SECTIONS.find(s => sectionErrorCount(s.key) > 0);
+  if (firstErr) {
+    currentSec = firstErr.key;
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+  render();
+}
+
+// ========================================
+// Render Utilities
+// ========================================
+function escAttr(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escHtml(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function renderNoteText(text) {
+  if (!text) return '';
+  let out = escHtml(text);
+  out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, t, u) => `<a href="${escAttr(u)}" target="_blank" rel="noopener">${t}</a>`);
+  out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  out = out.replace(/\n/g, '<br>');
+  return out;
+}
+
+function reqText(reqCat, readonly) {
+  if (readonly) return '<span class="req-text readonly">読み取り専用</span>';
+  if (reqCat === 'req' || reqCat === 'req2024' || reqCat === 'cond-req') {
+    return '<span class="req-text">必須</span>';
+  }
+  return '<span class="req-text optional">任意</span>';
+}
+
+function renderGuideToggle(f) {
+  if (!f.note) return '';
+  const open = !!openNotes[f.id];
+  return `<button class="guide-toggle ${open?'open':''}" onclick="toggleNote('${f.id}')" type="button">
+    ⓘ 掲載ガイド <span class="caret">∧</span>
+  </button>`;
+}
+function renderNoteBox(f) {
+  if (!f.note || !openNotes[f.id]) return '';
+  return `<div class="note-box">${renderNoteText(f.note)}</div>`;
+}
+
+function yearSelect(field, value) {
+  const opts = ['<option value="">年</option>'];
+  for (let y = 2030; y >= 1900; y--) {
+    opts.push(`<option value="${y}" ${String(value)===String(y)?'selected':''}>${y}</option>`);
+  }
+  return `<select class="input" onchange="onYmdChange('${field.id}','year', this.value)">${opts.join('')}</select>`;
+}
+function monthSelect(field, value) {
+  const opts = ['<option value="">月</option>'];
+  for (let m = 1; m <= 12; m++) {
+    opts.push(`<option value="${m}" ${String(value)===String(m)?'selected':''}>${m}</option>`);
+  }
+  return `<select class="input" onchange="onYmdChange('${field.id}','month', this.value)">${opts.join('')}</select>`;
+}
+function daySelect(field, value) {
+  const opts = ['<option value="">日</option>'];
+  for (let d = 1; d <= 31; d++) {
+    opts.push(`<option value="${d}" ${String(value)===String(d)?'selected':''}>${d}</option>`);
+  }
+  return `<select class="input" onchange="onYmdChange('${field.id}','day', this.value)">${opts.join('')}</select>`;
+}
+
+// ========================================
+// Render Field
+// ========================================
+function renderField(f) {
+  if (!isVisible(f)) return '';
+  const err = errors[f.id];
+  const cls = err ? 'field has-error' : 'field';
+  const effectiveCat = dynamicReqCat(f);
+
+  const label = `<div class="field-label">
+    <span>${escHtml(f.label)}</span>
+    ${reqText(effectiveCat, f.readonly)}
+    ${renderGuideToggle(f)}
+  </div>`;
+
+  let input = '';
+  const onB = `onblur="onFieldBlur('${f.id}')"`;
+  const onIn = `oninput="onFieldInput('${f.id}', this.value)"`;
+  const onCh = `onchange="onFieldChange('${f.id}', this.value); onFieldBlur('${f.id}')"`;
+  const v = f.v ?? '';
+  const ph = f.ph ? `placeholder="${escAttr(f.ph)}"` : '';
+  const dis = f.readonly ? 'disabled' : '';
+
+  if (f.type === 'text' || f.type === 'tel') {
+    input = `<input class="input" type="text" value="${escAttr(v)}" ${ph} ${dis} ${onIn} ${onB} />`;
+  } else if (f.type === 'url_proto') {
+    input = `<div class="input-group">
+      <div class="proto-chip">
+        <select onchange="onProtoChange('${f.id}', this.value)">
+          <option value="https://" ${(f.protoV||'https://')==='https://'?'selected':''}>https://</option>
+          <option value="http://" ${f.protoV==='http://'?'selected':''}>http://</option>
+        </select>
+      </div>
+      <input class="input" type="text" value="${escAttr(v)}" ${ph} ${dis} ${onIn} ${onB} />
+    </div>`;
+  } else if (f.type === 'number') {
+    const unit = f.unit ? `<div class="unit-chip">${escHtml(f.unit)}</div>` : '';
+    input = `<div class="input-group">
+      <input class="input" type="number" value="${escAttr(v)}" ${ph} ${dis} ${onIn} ${onB} />
+      ${unit}
+    </div>`;
+  } else if (f.type === 'time') {
+    input = `<input class="input" type="time" value="${escAttr(v)}" ${dis} ${onIn} ${onB} />`;
+  } else if (f.type === 'year_month') {
+    input = `<div class="ymd-row">
+      ${yearSelect(f, f.yearV)} <span class="ymd-label">年</span>
+      ${monthSelect(f, f.monthV)} <span class="ymd-label">月</span>
+    </div>`;
+  } else if (f.type === 'year_month_day') {
+    input = `<div class="ymd-row">
+      ${yearSelect(f, f.yearV)} <span class="ymd-label">年</span>
+      ${monthSelect(f, f.monthV)} <span class="ymd-label">月</span>
+      ${daySelect(f, f.dayV)} <span class="ymd-label">日</span>
+    </div>`;
+  } else if (f.type === 'textarea') {
+    input = `<textarea class="input" ${ph} ${dis} ${onIn} ${onB}>${escAttr(v)}</textarea>`;
+    if (f.charLimit) input += `<div class="field-help">最大 ${f.charLimit} 文字（現在 ${String(v).length}）</div>`;
+  } else if (f.type === 'select') {
+    input = `<select class="input" ${onCh} ${dis}>
+      <option value="">選択してください</option>
+      ${f.opts.map(o => `<option value="${escAttr(o)}" ${o===v?'selected':''}>${escAttr(o)}</option>`).join('')}
+    </select>`;
+  } else if (f.type === 'radio') {
+    input = `<div class="choice-group">
+      ${f.opts.map(o => `
+        <label class="choice ${o===v?'checked':''}">
+          <input type="radio" name="${f.id}" value="${escAttr(o)}" ${o===v?'checked':''} ${dis}
+            onchange="onFieldChange('${f.id}', '${escAttr(o)}'); onFieldBlur('${f.id}')">
+          ${escAttr(o)}
+        </label>`).join('')}
+    </div>`;
+  } else if (f.type === 'checkbox') {
+    input = `<label class="choice ${v===true?'checked':''}">
+      <input type="checkbox" ${v===true?'checked':''}
+        onchange="onFieldChange('${f.id}', this.checked); onFieldBlur('${f.id}')">
+      ${escAttr(f.checkLabel || 'はい')}
+    </label>`;
+  } else if (f.type === 'multicheck') {
+    const arr = Array.isArray(v) ? v : [];
+    input = `<div class="choice-group">
+      ${f.opts.map(o => `
+        <label class="choice ${arr.includes(o)?'checked':''}">
+          <input type="checkbox" value="${escAttr(o)}" ${arr.includes(o)?'checked':''}
+            onchange="onMultiCheck('${f.id}', '${escAttr(o)}', this.checked); onFieldBlur('${f.id}')">
+          ${escAttr(o)}
+        </label>`).join('')}
+    </div>`;
+  } else if (f.type === 'check-with-text') {
+    const arr = Array.isArray(v) ? v : [];
+    input = `<div class="choice-group">
+      ${f.opts.map(o => `
+        <label class="choice ${arr.includes(o)?'checked':''}">
+          <input type="checkbox" value="${escAttr(o)}" ${arr.includes(o)?'checked':''}
+            onchange="onMultiCheck('${f.id}', '${escAttr(o)}', this.checked); onFieldBlur('${f.id}')">
+          ${escAttr(o)}
+        </label>`).join('')}
+    </div>
+    <input class="input" style="margin-top:8px;" type="text"
+      placeholder="${escAttr(f.textPlaceholder || '')}"
+      value="${escAttr(f.textV || '')}"
+      oninput="onFieldText('${f.id}', this.value)">`;
+  } else if (f.type === 'radio-with-text') {
+    const showText = (v === 'あり' || v === '条件付きあり' || v === '変更あり（条件詳細は下記）');
+    input = `<div class="choice-group">
+      ${f.opts.map(o => `
+        <label class="choice ${o===v?'checked':''}">
+          <input type="radio" name="${f.id}" value="${escAttr(o)}" ${o===v?'checked':''}
+            onchange="onFieldChange('${f.id}', '${escAttr(o)}'); onFieldBlur('${f.id}')">
+          ${escAttr(o)}
+        </label>`).join('')}
+    </div>
+    ${showText ? `<input class="input" style="margin-top:8px;" type="text"
+      placeholder="${escAttr(f.textPlaceholder || '')}"
+      value="${escAttr(f.textV || '')}"
+      oninput="onFieldText('${f.id}', this.value)">` : ''}`;
+  } else if (f.type === 'toggle') {
+    input = `<div class="toggle-switch ${v===true?'on':''}" onclick="onToggle('${f.id}')">
+      <div class="toggle-track"><div class="toggle-thumb"></div></div>
+      <span class="toggle-state">${v===true ? (f.onLabel||'ON') : (f.offLabel||'OFF')}</span>
+    </div>`;
+  } else if (f.type === 'allowance') {
+    const rows = Array.isArray(v) ? v : [];
+    input = rows.map((r, i) => `
+      <div class="allowance-row">
+        <input class="input" type="text" value="${escAttr(r.name||'')}"
+          placeholder="手当名（例）地域手当）"
+          oninput="onAllowanceChange('${f.id}', ${i}, 'name', this.value)" />
+        <div class="input-group">
+          <input class="input" type="number" value="${escAttr(r.amount||'')}"
+            placeholder="例）10000"
+            oninput="onAllowanceChange('${f.id}', ${i}, 'amount', this.value)" />
+          <div class="unit-chip">円</div>
+        </div>
+        <button class="btn-x" onclick="removeAllowance('${f.id}', ${i})" title="削除" type="button">×</button>
+      </div>
+    `).join('');
+    input += `<button class="btn-add" onclick="addAllowance('${f.id}')" type="button">＋ 手当を追加する</button>`;
+  }
+
+  const errHtml = err ? `<div class="field-error">⚠ ${err}</div>` : '';
+  const help = f.help ? `<div class="field-help">${escAttr(f.help)}</div>` : '';
+  const noteBox = renderNoteBox(f);
+
+  return `<div class="${cls}">${label}${noteBox}${input}${errHtml}${help}</div>`;
+}
+
+function renderTimePattern(patternNum, fieldIds, requiredFlag) {
+  const fields = fieldIds.map(id => FIELDS.find(f => f.id === id)).filter(f => isVisible(f));
+  if (fields.length === 0) return '';
+  return `<div class="time-pattern">
+    <div class="time-pattern-title">
+      就業時間パターン${patternNum}
+      <span class="small">${requiredFlag ? '必須' : '任意'}</span>
+    </div>
+    <div class="field-row">
+      ${fields.map(f => renderField(f)).join('')}
+    </div>
+  </div>`;
+}
+
+function renderRepeatingLocation(idx) {
+  const removable = idx > 0;
+  return `<div class="repeat-group">
+    <div class="repeat-group-title">
+      拠点${idx + 1}
+      <span style="font-size:11px;color:var(--mute);font-weight:500;">${idx === 0 ? '必須' : '任意'}</span>
+      ${removable ? `<button class="btn-remove" onclick="removeLocation(${idx})">削除</button>` : ''}
+    </div>
+    ${E_LOC_FIELDS.map(tpl => {
+      const ek = `${tpl.id}@${idx}`;
+      const err = errors[ek];
+      const required = tpl.reqCat === 'req' && idx === 0;
+      const cls = err ? 'field has-error' : 'field';
+      return `<div class="${cls}">
+        <div class="field-label">
+          <span>${escHtml(tpl.label)}</span>
+          ${required ? '<span class="req-text">必須</span>' : '<span class="req-text optional">任意</span>'}
+        </div>
+        <input class="input" type="text" value="${escAttr(eLocations[idx][tpl.id] || '')}"
+          placeholder="${escAttr(tpl.ph || '')}"
+          oninput="onLocChange(${idx}, '${tpl.id}', this.value)"
+          onblur="onLocBlur(${idx}, '${tpl.id}')">
+        ${err ? `<div class="field-error">⚠ ${err}</div>` : ''}
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+// ========================================
+// 想定月給プレビュー（C section）
+// ========================================
+function calculateMonthlyEstimate() {
+  const c1 = parseInt(getFieldValue('C1'), 10) || 0;
+  const c8 = getFieldValue('C8');
+  const c9 = parseInt(getFieldValue('C9'), 10) || 0;
+  const c10 = (c8 === 'あり') ? (parseInt(getFieldValue('C10'), 10) || 0) : 0;
+  const c12rows = Array.isArray(getFieldValue('C12')) ? getFieldValue('C12') : [];
+  const c12items = c12rows.filter(r => r.name || r.amount).map(r => ({name:r.name||'(無名)', amount:parseInt(r.amount,10)||0}));
+  const c12sum = c12items.reduce((s,x)=>s+x.amount,0);
+  return { total: c1 + c10 + c12sum, c1, c10, c9, c12items, c12sum, c8 };
+}
+function fmtYen(n) { return n.toLocaleString('ja-JP'); }
+function renderEstimateBox() {
+  const est = calculateMonthlyEstimate();
+  const totalDisplay = (est.total === 0 && est.c1 === 0) ? '- ' : fmtYen(est.total);
+
+  let breakdown = '';
+  breakdown += `<div class="row"><span class="label">基本給</span><span class="val">${est.c1 ? fmtYen(est.c1)+'円' : '- 円'}</span></div>`;
+  if (est.c8 === 'なし') {
+    breakdown += `<div class="row"><span class="label">固定残業代</span><span class="val">なし</span></div>`;
+  } else if (est.c8 === 'あり') {
+    breakdown += `<div class="row"><span class="label">固定残業代</span><span class="val">${est.c10 ? fmtYen(est.c10)+'円' : '- 円'}${est.c9 ? ' (月'+est.c9+'時間)' : ''}</span></div>`;
+  } else {
+    breakdown += `<div class="row"><span class="label">固定残業代</span><span class="val">未選択</span></div>`;
+  }
+  if (est.c12items.length === 0) {
+    breakdown += `<div class="row"><span class="label">定額的に支払われる手当</span><span class="val">なし</span></div>`;
+  } else {
+    breakdown += `<div class="row"><span class="label">定額的に支払われる手当</span><span class="val">${fmtYen(est.c12sum)}円</span></div>`;
+    est.c12items.forEach(item => {
+      breakdown += `<div class="row sub"><span class="label">${escHtml(item.name)}</span><span class="val">${fmtYen(item.amount)}円</span></div>`;
+    });
+  }
+
+  return `<div class="estimate-box" id="estimate-box">
+    <div class="estimate-box-head">
+      <span class="estimate-box-label">想定月給プレビュー</span>
+      <span class="estimate-box-amount">${totalDisplay}<span class="yen">円</span></span>
+    </div>
+    <div class="estimate-breakdown">
+      ${breakdown}
+    </div>
+    <div class="estimate-box-note">
+      ⓘ <strong>基本給</strong>・<strong>固定残業代</strong>・<strong>定額的に支払われる手当</strong>の合計が想定月給として、学校へ表示されます<br>
+      ※通勤手当・家族手当等の条件付き手当は含まれません
+    </div>
+  </div>`;
+}
+function refreshEstimate() {
+  const el = document.getElementById('estimate-box');
+  if (!el) return;
+  el.outerHTML = renderEstimateBox();
+}
+
+// ========================================
+// 青少年雇用情報 参照ボード（A2 サブセクション）
+// ========================================
+function renderYouthBoard() {
+  const summaries = Object.keys(YOUTH_DATA).map(k => {
+    const t = YOUTH_DATA[k];
+    const filledN = t.items.filter(i => i.filled).length;
+    const total = t.items.length;
+    return { key:k, label:t.label, filled:filledN, total, items:t.items, satisfied: filledN >= 1 };
+  });
+  const anyUnsatisfied = summaries.some(s => !s.satisfied);
+
+  let cards = summaries.map(s => {
+    let pill;
+    if (s.filled === s.total) pill = `<span class="status-pill ok">✓ 充足 ${s.filled}/${s.total}</span>`;
+    else if (s.filled === 0) pill = `<span class="status-pill ng">✗ 未充足 0/${s.total}（公開ブロック対象）</span>`;
+    else pill = `<span class="status-pill warn">入力済み ${s.filled}/${s.total}</span>`;
+
+    const items = s.items.map(it => `
+      <div class="item">
+        <span class="label">${escHtml(it.label)} <span style="color:var(--mute);font-size:11px;">(${it.id})</span></span>
+        <span class="val ${it.filled?'filled':'empty'}">${it.filled?'✓ '+escHtml(it.val):'✗ '+escHtml(it.val)}</span>
+      </div>
+    `).join('');
+
+    return `<div class="youth-card">
+      <div class="youth-card-head">
+        <span class="ttl">${escHtml(s.label)}</span>
+        ${pill}
+      </div>
+      <div class="youth-fields">${items}</div>
+    </div>`;
+  }).join('');
+
+  const warnBanner = anyUnsatisfied
+    ? `<div class="youth-warn-banner">⚠ 企業設定で青少年雇用情報を編集してください。1類型以上のフィールド入力が必要です。</div>`
+    : '';
+
+  return `<div class="youth-board">
+    <div class="youth-board-head">
+      <div>
+        <h3>青少年雇用情報（企業情報設定で編集）</h3>
+      </div>
+      <button class="btn primary" type="button" onclick="alert('企業情報設定画面へ遷移（モック）')">企業設定で編集</button>
+    </div>
+    <div class="youth-board-info">
+      ⓘ この情報は<strong>企業情報設定</strong>の値を参照しています。ここでは編集できません。変更すると同一企業の他の求人にも反映されます。
+    </div>
+    ${warnBanner}
+    ${cards}
+  </div>`;
+}
+
+// ========================================
+// セクションナビ（戻る/進む）
+// ========================================
+function renderSectionNav(idx) {
+  const prevKey = idx > 0 ? SECTIONS[idx-1].key : null;
+  const nextKey = idx < SECTIONS.length-1 ? SECTIONS[idx+1].key : null;
+  return `<div class="section-nav">
+    <button class="btn ghost" ${!prevKey?'disabled':`onclick="navTo('${prevKey}')"`}>戻る</button>
+    <button class="btn ghost" ${!nextKey?'disabled':`onclick="navTo('${nextKey}')"`}>進む</button>
+  </div>`;
+}
+
+// ========================================
+// セクションカード
+// ========================================
+function renderSectionCard(sec) {
+  const idx = SECTIONS.findIndex(s => s.key === sec.key);
+  let body = '';
+
+  if (sec.key === 'A') {
+    body += `<div class="subsection-title">企業基本情報</div>`;
+    FIELDS.filter(f => f.sec === 'A').forEach(f => { body += renderField(f); });
+    body += `<div class="subsection-title">青少年雇用情報</div>`;
+    body += renderYouthBoard();
+  } else if (sec.key === 'B') {
+    FIELDS.filter(f => f.sec === 'B').forEach(f => { body += renderField(f); });
+  } else if (sec.key === 'C') {
+    const order = ['C1','C2','C8','C9','C10','C11','C12','C13','__EST__','C3','C4','C5','C6','C7','C14','C15','C16','C17','C18','C19'];
+    order.forEach(id => {
+      if (id === '__EST__') { body += renderEstimateBox(); return; }
+      const f = FIELDS.find(x => x.id === id);
+      if (f) body += renderField(f);
+    });
+  } else if (sec.key === 'D') {
+    body += renderField(FIELDS.find(f => f.id === 'D1'));
+    body += renderField(FIELDS.find(f => f.id === 'D2'));
+    body += renderField(FIELDS.find(f => f.id === 'D3'));
+    body += `<div style="margin:14px 0 10px;font-size:12px;font-weight:600;color:var(--ink-soft);">就業時間（最大3パターン）</div>`;
+    body += renderTimePattern(1, ['D4','D5'], true);
+    body += renderTimePattern(2, ['D6','D7'], false);
+    body += renderTimePattern(3, ['D8','D9'], false);
+    body += renderField(FIELDS.find(f => f.id === 'D10'));
+    body += renderField(FIELDS.find(f => f.id === 'D11'));
+    body += renderField(FIELDS.find(f => f.id === 'D12'));
+    body += renderField(FIELDS.find(f => f.id === 'D13'));
+    body += renderField(FIELDS.find(f => f.id === 'D14'));
+    body += renderField(FIELDS.find(f => f.id === 'D15'));
+    body += renderField(FIELDS.find(f => f.id === 'D16'));
+    body += renderField(FIELDS.find(f => f.id === 'D17'));
+    body += renderField(FIELDS.find(f => f.id === 'D18'));
+  } else if (sec.key === 'E') {
+    body += renderField(FIELDS.find(f => f.id === 'E1'));
+    body += `<div style="margin:14px 0 10px;font-size:12px;font-weight:600;color:var(--ink-soft);">勤務拠点（同一都道府県内に複数ある場合は追加）</div>`;
+    body += eLocations.map((_, i) => renderRepeatingLocation(i)).join('');
+    body += `<button class="btn-add" onclick="addLocation()" type="button">＋ 拠点を追加する</button>`;
+    body += renderField(FIELDS.find(f => f.id === 'E6'));
+    body += renderField(FIELDS.find(f => f.id === 'E7'));
+    body += renderField(FIELDS.find(f => f.id === 'E8'));
+    body += renderField(FIELDS.find(f => f.id === 'E9'));
+  } else {
+    FIELDS.filter(f => f.sec === sec.key).forEach(f => { body += renderField(f); });
+  }
+
+  return `<div class="section-card">
+    <div class="section-card-head">
+      <h2 class="section-title">${escHtml(sec.name)}</h2>
+      <span class="section-step">セクション ${idx + 1} / ${SECTIONS.length}</span>
+    </div>
+    <p class="section-desc">${escHtml(sec.desc)}</p>
+    ${body}
+    ${renderSectionNav(idx)}
+  </div>`;
+}
+
+// ========================================
+// Sidebar
+// ========================================
+function renderSidebar() {
+  const overall = getRequiredProgress();
+  const pct = overall.total ? (overall.filled / overall.total) * 100 : 0;
+  return `<div class="nav-wrap"><div class="nav">
+    <div class="nav-header">セクション</div>
+    <div class="nav-progress">
+      <div class="nav-progress-label">
+        <span>必須項目の進捗</span>
+        <span class="count">${overall.filled} / ${overall.total}</span>
+      </div>
+      <div class="nav-progress-bar"><div style="width:${pct}%"></div></div>
+    </div>
+    ${SECTIONS.map((s) => {
+      const p = getRequiredProgress(s.key);
+      const ec = sectionErrorCount(s.key);
+      const active = currentSec === s.key;
+      const hasErr = ec > 0;
+      const done = p.total > 0 && p.filled === p.total;
+      const cls = `nav-item ${active?'active':''}`;
+      const pillCls = hasErr ? 'has-err' : (done ? 'done' : '');
+      const pillText = hasErr ? `⚠ ${ec}` : `${p.filled}/${p.total}`;
+      return `<div class="${cls}" onclick="navTo('${s.key}')">
+        <span class="name">${escHtml(s.name)}</span>
+        <span class="nav-progress-pill ${pillCls}">${pillText}</span>
+      </div>`;
+    }).join('')}
+  </div></div>`;
+}
+
+function renderErrorSummary() {
+  const keys = Object.keys(errors);
+  if (!submitted || keys.length === 0) return '';
+  const items = keys.map(k => {
+    const baseId = k.split('@')[0];
+    const f = FIELDS.find(x => x.id === baseId) || E_LOC_FIELDS.find(x => x.id === baseId);
+    const label = f ? f.label : baseId;
+    const sec = f && f.sec ? f.sec : (E_LOC_FIELDS.some(x => x.id === baseId) ? 'E' : '');
+    return `<li><a onclick="navTo('${sec}')">${escHtml(label)}</a> — ${escHtml(errors[k])}</li>`;
+  }).join('');
+  return `<div class="error-summary">
+    <div class="error-summary-title">⚠ 入力エラーが ${keys.length} 件あります</div>
+    <ul>${items}</ul>
+  </div>`;
+}
+
+function renderSuccess() {
+  if (!lastSuccess) return '';
+  return `<div class="success-msg">✓ 必須項目すべて入力されました（モック：実際の保存は行いません）</div>`;
+}
+
+function render() {
+  const sec = SECTIONS.find(s => s.key === currentSec);
+  document.getElementById('app').innerHTML = `${renderSidebar()}
+  <div class="main">
+    ${renderErrorSummary()}
+    ${renderSuccess()}
+    ${renderSectionCard(sec)}
+  </div>`;
+  updateSaveBar();
+}
+
+function updateSaveBar() {
+  const overall = getRequiredProgress();
+  document.getElementById('status-required').textContent = overall.filled;
+  document.getElementById('status-required-total').textContent = overall.total;
+  document.getElementById('status-optional').textContent = getOptionalFilledCount();
+}
+
+// ========================================
+// 注意事項モーダル
+// ========================================
+const PRECHECK_ITEMS = [
+  {icon:'📋', title:'1求人 = 1都道府県 × 1職種で登録してください', desc:'複数の都道府県・複数の職種で募集する場合は、それぞれ別の求人として登録をお願いします。'},
+  {icon:'✅', title:'入力内容は実際の労働条件と一致している必要があります', desc:'求人公開後に実態と異なる内容が判明した場合、求人取り下げや契約解除の対象となります。'},
+  {icon:'🚫', title:'差別的な記載がないようにご注意ください', desc:'性別・国籍・宗教・社会的身分・心身の状況・年齢等による差別的な表現とならないよう、内容にご配慮の上ご入力ください。'},
+  {icon:'⚠', title:'お取り扱いできない求人があります', desc:'派遣・業務委託・アルバイト等の雇用形態、海外勤務、日本円以外の給与などはお取り扱いできません。'},
+];
+
+function openPrecheckModal(rerun) {
+  const isFirst = !rerun;
+  const title = '⚠ 求人を作成する前にご確認ください';
+  const list = PRECHECK_ITEMS.map(it => `
+    <li>
+      <span class="ttl">${it.icon} ${escHtml(it.title)}</span>
+      <span class="desc">${escHtml(it.desc)}</span>
+    </li>
+  `).join('');
+  const closeBtn = isFirst ? '' : `<button class="modal-close" onclick="closePrecheckModal()" type="button">×</button>`;
+  const footBtn = isFirst
+    ? `<button class="btn primary" onclick="closePrecheckModal(true)" type="button">ご確認の上、フォームへ進む</button>`
+    : `<button class="btn ghost" onclick="closePrecheckModal()" type="button">閉じる</button>`;
+
+  const html = `
+    <div class="modal-backdrop" id="precheck-modal" onclick="onBackdropClick(event, ${isFirst})">
+      <div class="modal" onclick="event.stopPropagation()">
+        <div class="modal-head">
+          <h2 class="modal-title warn">${escHtml(title)}</h2>
+          ${closeBtn}
+        </div>
+        <div class="modal-body">
+          <ul class="modal-list">${list}</ul>
+        </div>
+        <div class="modal-foot">
+          <a class="detail-link" onclick="alert('詳細ページへ（モック）')">詳細を確認する 🔗</a>
+          <span class="spacer"></span>
+          ${footBtn}
+        </div>
+      </div>
+    </div>`;
+  document.getElementById('modal-root').innerHTML = html;
+  document.addEventListener('keydown', onModalKey);
+}
+function onBackdropClick(e, isFirst) {
+  closePrecheckModal(isFirst);
+}
+function closePrecheckModal(markSeen) {
+  document.getElementById('modal-root').innerHTML = '';
+  document.removeEventListener('keydown', onModalKey);
+  if (markSeen) {
+    try { localStorage.setItem('handy_jobform_welcome_seen', '1'); } catch(e) {}
+  }
+}
+function onModalKey(e) {
+  if (e.key === 'Escape') closePrecheckModal();
+}
+
+// ========================================
+// 初期化
+// ========================================
+render();
+
+(function() {
+  let seen = false;
+  try { seen = localStorage.getItem('handy_jobform_welcome_seen') === '1'; } catch(e) {}
+  if (!seen) openPrecheckModal(false);
+})();
+</script>
+</body>
+</html>
